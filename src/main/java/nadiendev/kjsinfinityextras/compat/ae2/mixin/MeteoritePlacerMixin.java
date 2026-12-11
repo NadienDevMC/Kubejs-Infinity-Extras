@@ -1,6 +1,8 @@
 package nadiendev.kjsinfinityextras.compat.ae2.mixin;
 
 import appeng.worldgen.meteorite.MeteoriteBlockPutter;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import appeng.worldgen.meteorite.MeteoritePlacer;
 import nadiendev.kjsinfinityextras.compat.ae2.AE2Meteorite;
 import nadiendev.kjsinfinityextras.compat.ae2.AE2MeteoriteKubeEvent;
@@ -53,9 +55,9 @@ public abstract class MeteoritePlacerMixin {
         }
     }
 
-    @Redirect(method = "placeMeteoriteSkyStone", at = @At(value = "INVOKE",
+    @WrapOperation(method = "placeMeteoriteSkyStone", at = @At(value = "INVOKE",
         target = "Lappeng/worldgen/meteorite/MeteoriteBlockPutter;put(Lnet/minecraft/world/level/LevelAccessor;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Z"))
-    private boolean kjsinfinityextras$putSkyStone(MeteoriteBlockPutter putter, LevelAccessor level, BlockPos pos, BlockState state) {
+    private boolean kjsinfinityextras$putSkyStone(MeteoriteBlockPutter putter, LevelAccessor level, BlockPos pos, BlockState state, Operation<Boolean> original) {
         AE2MeteoriteKubeEvent settings = AE2Meteorite.settings();
 
         if (settings != null && state != skyStone) {
@@ -69,11 +71,11 @@ public abstract class MeteoritePlacerMixin {
                 }
 
                 if ((!settings.budding() && path.endsWith("_budding_quartz")) || (!settings.quartzBlock() && path.equals("quartz_block"))) {
-                    return putter.put(level, pos, skyStone);
+                    return original.call(putter, level, pos, skyStone);
                 }
             }
         }
 
-        return putter.put(level, pos, state);
+        return original.call(putter, level, pos, state);
     }
 }
